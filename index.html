@@ -63,13 +63,13 @@ const LV=[
  stars:[[228,172],[324,138],[545,170],[672,166],[788,132],[928,166],[1125,170],[1278,164],[1388,130],[1508,164],[1700,200]],
  foes:[{t:'paper',x0:330,x1:510,y:214,v:55},{t:'paper',x0:590,x1:1090,y:214,v:60},{t:'paper',x0:590,x1:1090,y:212,v:60,ph:.5},{t:'paper',x0:1170,x1:1800,y:214,v:70},{t:'paper',x0:1170,x1:1800,y:180,v:50,ph:.4}],
  cps:[600,1180],goal:1840},
-{name:"IN PALESTRA",quote:"Modalit\u00e0 ad cazzum",theme:'palestra',w:2000,
- ground:[[0,700],[750,1300],[1356,2000]],
+{name:"IN PALESTRA",quote:"Modalit\u00e0 ad cazzum",theme:'palestra',w:2120,
+ ground:[[0,700],[750,1300],[1356,2120]],
  plats:[[300,120,64],[480,188,50],[560,160,50],[940,116,72],[1100,186,56],[1540,118,64],[1700,186,56]],
  tramps:[262,902,1502],
  stars:[[318,100],[340,100],[505,168],[585,138],[725,165],[960,96],[986,96],[1128,164],[1328,165],[1558,98],[1582,98],[1728,164]],
- foes:[{t:'dumb',x0:340,x1:470,v:45},{t:'dumb',x0:600,x1:688,v:35},{t:'dumb',x0:780,x1:880,v:45},{t:'dumb',x0:1000,x1:1280,v:60},{t:'dumb',x0:1380,x1:1480,v:40},{t:'dumb',x0:1600,x1:1780,v:55},{t:'coach',x:1870}],
- cps:[760,1370],goal:1950},
+ foes:[{t:'dumb',x0:340,x1:470,v:45},{t:'dumb',x0:600,x1:688,v:35},{t:'dumb',x0:780,x1:880,v:45},{t:'dumb',x0:1000,x1:1280,v:60},{t:'dumb',x0:1380,x1:1480,v:40},{t:'dumb',x0:1600,x1:1760,v:55},{t:'coach',x:1850}],
+ cps:[760,1370],goal:2070},
 {name:"SUL LAGO",quote:"Questi tramonti il lago te li regala?",theme:'lago',w:2200,
  ground:[[0,280],[1080,1240],[1980,2200]],
  plats:[[330,214,44],[620,214,44],[900,208,44],[1500,214,44],[1790,210,44]],
@@ -85,16 +85,16 @@ const LV=[
  cps:[520,1460,1860],goal:2168,big:true}
 ];
 const TOTAL=LV.reduce((a,l)=>a+l.stars.length,0);
-const OUCH=["Ma quando mai","Non \u00e8 vero!","Che c'entra?","In che senso?","S\u00ec, lo so."];
-const HELLO="questa rana \u00e8 novit\u00e0?",NEWLV="corta, austera, bella, elegante",GYM="domani ci devo andare in palestra",COACH="Ora ti passa",SLOW="piano piano";
+const OUCH=["Ma quando mai","Non \u00e8 vero!","Che c'entra?","In che senso?","S\u00ec, lo so.","Coglione!"];
+const HELLO="questa rana \u00e8 novit\u00e0?",NEWLV="corta, austera, bella, elegante",GYM="domani ci devo andare in palestra",COACH="Ora ti passa",SLOW="piano piano",BUTT="in palestra a quest'ora mi guardano tutti il culo",SIC="non so cosa sia peggio tra te e la sicilia";
 
 /* ---------- stato ---------- */
-let sayT=0,sayS='',deaths=0,saw=false,mode='title',li=0,lv=null,P=null,camX=0,T=0,got=[],cp=0,msg=null,cardT=0,deadT=0,endT=0,parts=[];
+let sayT=0,sayS='',deaths=0,saw=false,past=false,mode='title',li=0,lv=null,P=null,camX=0,T=0,got=[],cp=0,msg=null,cardT=0,deadT=0,endT=0,parts=[];
 const keys={l:false,r:false,j:false};let jBuf=0;
 function freshGot(){return LV.map(l=>l.stars.map(()=>0));}
 got=freshGot();
-function startLevel(i,fromCp){li=i;lv=LV[i];cp=fromCp||0;spawn();mode='card';cardT=0;sayT=i>0?4:0;sayS=lv.theme==='palestra'?GYM:NEWLV;}
-function spawn(){saw=false;const x=cp?lv.cps[cp-1]:24;P={x:x,y:GY-14,vx:0,vy:0,on:true,coy:0,face:1,ride:null};camX=Math.max(0,Math.min(lv.w-W,x-W/3));}
+function startLevel(i,fromCp){li=i;lv=LV[i];cp=fromCp||0;spawn();mode='card';cardT=0;sayT=i>0?4:0;sayS=lv.theme==='palestra'?GYM:lv.theme==='sicilia'?SIC:NEWLV;}
+function spawn(){saw=false;past=false;const x=cp?lv.cps[cp-1]:24;P={x:x,y:GY-14,vx:0,vy:0,on:true,coy:0,face:1,ride:null};camX=Math.max(0,Math.min(lv.w-W,x-W/3));}
 function count(){return got.reduce((a,l)=>a+l.reduce((b,v)=>b+v,0),0);}
 
 /* ---------- audio ---------- */
@@ -116,7 +116,7 @@ function moverX(m,t){const span=m.x1-m.x0,per=2*span/m.v,u=(t%per)/per;return m.
 function foeX(f,t){if(f.t==='paper'){const span=f.x1-f.x0,u=((t*f.v/span)+(f.ph||0))%1;return f.x1-span*u;}const span=f.x1-f.x0,per=2*span/f.v,u=(t%per)/per;return f.x0+span*(u<.5?u*2:2-u*2);}
 function dropY(d,t){const u=((t+d.ph)%d.p);return -12+u*115;}
 function surfaces(t){const s=[];lv.ground.forEach(g=>s.push({x:g[0],y:GY,w:g[1]-g[0]}));lv.plats.forEach(p=>s.push({x:p[0],y:p[1],w:p[2]}));(lv.movers||[]).forEach(m=>s.push({x:moverX(m,t),y:m.y,w:m.w,m:m}));return s;}
-function die(text){if(mode!=='play')return;mode='dead';deadT=0;deaths++;msg={t:deaths%4===0?SLOW:text||(Math.random()<.65?"Coglione!":OUCH[Math.floor(Math.random()*OUCH.length)]),x:P.x,y:Math.min(P.y,GY-20)};beep(140,.25,'sawtooth',.05);}
+function die(text){if(mode!=='play')return;mode='dead';deadT=0;deaths++;msg={t:deaths%4===0?SLOW:text||OUCH[Math.floor(Math.random()*OUCH.length)],x:P.x,y:Math.min(P.y,GY-20)};beep(140,.25,'sawtooth',.05);}
 function hit(ax,ay,aw,ah){return P.x+2<ax+aw&&P.x+12>ax&&P.y+2<ay+ah&&P.y+14>ay;}
 function step(dt){
   T+=dt;
@@ -146,10 +146,10 @@ function step(dt){
     if(f.t==='fico'){if(hit(f.x+2,GY-13,8,13))return die("cancro di giugno");}
     else if(f.t==='paper'){const x=foeX(f,T),y=f.y+Math.sin(T*5+x*.05)*3;if(hit(x+1,y+1,10,7))return die();}
     else if(f.t==='dumb'){if(hit(foeX(f,T)+1,GY-6,10,6))return die();}
-    else if(f.t==='coach'){if(!saw&&f.x>camX&&f.x+14<camX+W){saw=true;sayT=3;sayS=COACH;}if(hit(f.x+1,GY-26,12,26))return die();}
+    else if(f.t==='coach'){if(!saw&&f.x>camX&&f.x+14<camX+W){saw=true;sayT=3;sayS=COACH;}if(hit(f.x+1,GY-26,12,26))return die();if(!past&&P.on&&P.x>f.x+16){past=true;sayT=4;sayS=BUTT;}}
     else if(f.t==='crab'){if(hit(foeX(f,T)+1,GY-6,10,6))return die("cancro di giugno");}
   }
-  for(const d of (lv.drops||[])){const y=dropY(d,T);if(y<GY-16&&hit(d.x+1,y,7,9))return die(Math.random()<.5?"Era il karma.":"Coglione!");}
+  for(const d of (lv.drops||[])){const y=dropY(d,T);if(y<GY-16&&hit(d.x+1,y,7,9))return die(Math.random()<.5?"Era il karma.":undefined);}
   if(P.y>H+10)return die();
   /* traguardo */
   if(lv.big?hit(lv.goal,84,36,40):P.x>lv.goal){beep(880,.12);beep(1100,.2);if(li<LV.length-1)startLevel(li+1);else{mode='end';endT=0;}}
